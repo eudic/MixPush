@@ -1,0 +1,38 @@
+apply plugin: 'com.android.library'
+
+// Android library modules cannot embed a local AAR directly. Package its code
+// and translations together, keeping MixPush's default and Chinese strings.
+def sdkDir = layout.buildDirectory.dir('generated/heytap')
+def unpackHeytap = tasks.register('unpackHeytap', Sync) {
+    from zipTree('libs/com.heytap.msp_3.1.0.aar')
+    include 'classes.jar', 'res/**'
+    exclude 'res/values/values.xml', 'res/values-zh-rCN/values-zh-rCN.xml'
+    rename 'classes.jar', 'heytap.jar'
+    into sdkDir
+}
+
+android {
+    compileSdkVersion 34
+
+    defaultConfig {
+        minSdkVersion 19
+    }
+
+    sourceSets.main.res.srcDir sdkDir.get().dir('res')
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+preBuild.dependsOn unpackHeytap
+
+dependencies {
+    implementation files(sdkDir.get().file('heytap.jar')).builtBy(unpackHeytap)
+    implementation project(path: ':mixpush-core')
+    implementation 'commons-codec:commons-codec:1.6'
+}
+apply from: '../../maven_public.gradle'
