@@ -16,11 +16,17 @@
 
     <application>
         <meta-data
+            android:name="MIPUSH_SDK_ONE_PUSH"
+            android:value="true" />
+        <meta-data
+            android:name="OP_CHANNEL_GROUP"
+            android:value="true" />
+        <meta-data
             android:name="MIPUSH_SDK_VERSION_CODE"
-            android:value="60001" />
+            android:value="70124" />
         <meta-data
             android:name="MIPUSH_SDK_VERSION_NAME"
-            android:value="6_0_1-C" />
+            android:value="7_12_4-C" />
 
         <service
             android:name="com.xiaomi.push.service.XMPushService"
@@ -47,6 +53,26 @@
             android:name="com.xiaomi.mipush.sdk.MessageHandleService"
             android:enabled="true" />
 
+        <!-- 日志上传Service -->
+        <service
+            android:name="com.xiaomi.push.service.UploadLogSDKService"
+            android:exported="true"
+            android:permission="miui.permission.USE_INTERNAL_GENERAL_API"
+            android:process=":uploadLogProcess">
+            <intent-filter>
+                <action android:name="com.xiaomi.push.UPLOAD_LOG_SDK_SERVICE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- FileProvider -->
+        <provider
+            android:name="com.xiaomi.push.service.logupload.LogUploadFileProvider"
+            android:authorities="${applicationId}.push.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <receiver
             android:name="com.xiaomi.push.service.receivers.PingReceiver"
             android:exported="false"
@@ -64,6 +90,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
+            android:permission="com.xiaomi.xmsf.permission.MIPUSH_RECEIVE"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <meta-data
                 android:name="supportStyle"
