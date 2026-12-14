@@ -14,6 +14,11 @@ def unpackHeytap = tasks.register('unpackHeytap', Sync) {
 android {
     compileSdkVersion 34
 
+    // The bundled Heytap SDK already provides com.pushsdk.BuildConfig.
+    buildFeatures {
+        buildConfig false
+    }
+
     defaultConfig {
         minSdkVersion 19
     }
